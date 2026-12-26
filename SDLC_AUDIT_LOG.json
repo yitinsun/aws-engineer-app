@@ -1,0 +1,178 @@
+[
+  {
+    "timestamp": "2026-12-17T22:14:00Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Created OrderTable and application.yml with environment placeholders for ORDER_TABLE_NAME, ORDER_QUEUE_URL, ORDER_STATUS_TOPIC_ARN, PAYMENT_API_KEY_PARAMETER, and AWS_REGION.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "5CBFF5565ED7F0C74D82277EC5C4976326D47FC4E16CCE019F8762565D0DF22E",
+    "rationale": "Stage 3A locks the key prefixes and keeps secret values out of the repository."
+  },
+  {
+    "timestamp": "2026-12-17T22:14:00Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Created com.example.orders.domain.OrderStateMachine from the status transition table.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "5CBFF5565ED7F0C74D82277EC5C4976326D47FC4E16CCE019F8762565D0DF22E",
+    "rationale": "Stage 3B. Legal transitions are the only writes the consumer may attempt."
+  },
+  {
+    "timestamp": "2026-12-17T22:18:00Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Created the Spring Boot module: controller, creation transaction, in-memory and AWS stores, SQS relay and consumer, payment simulator, and health indicators.",
+    "upstream_dependency": "specs/greenfield/TECH_STACK.md",
+    "upstream_dependency_hash": "35A64845459FED1EF482B52CA97DC3F19630D7209473983007A839BF2F703812",
+    "rationale": "Stage 3C. Profile local uses the in-memory stand-in. The default profile uses the AWS SDK and the default credentials chain."
+  },
+  {
+    "timestamp": "2026-12-17T22:24:21Z",
+    "stage": "TESTING",
+    "action_taken": "mvn clean test from backend/ passed. JaCoCo line ratio 718/794 = 0.904. No @Disabled or @Ignore. No live AWS calls.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "FA5197F9DC1FE0F53D5AFFEDE9FD940D2BF43BF0C5A088E75068D350C5E29379",
+    "rationale": "Gate 4. Mandatory classes OrderStateMachineTest, OrderCreationTxTest, OrderEventConsumerTest, and OrderLocalFlowTest ran."
+  },
+  {
+    "timestamp": "2026-12-17T22:24:21Z",
+    "stage": "OBSERVABILITY",
+    "action_taken": "Actuator liveness includes livenessState only. Readiness includes readinessState, dynamoDb, and sqs. Counters orders.accepted, messages.duplicate, and handler.failures have no id dimensions.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "5CBFF5565ED7F0C74D82277EC5C4976326D47FC4E16CCE019F8762565D0DF22E",
+    "rationale": "Gate 5 checks from the workspace, not from a cloud call."
+  },
+  {
+    "timestamp": "2026-12-17T22:25:00Z",
+    "stage": "RELEASE",
+    "action_taken": "Recorded measured coverage in SDLC_METRICS.json and specs/scenarios/01-greenfield.md.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "FA5197F9DC1FE0F53D5AFFEDE9FD940D2BF43BF0C5A088E75068D350C5E29379",
+    "rationale": "Gate 6 uses the jacoco.csv totals from the green mvn clean test."
+  },
+  {
+    "timestamp": "2026-12-17T23:05:48Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Added org.springdoc:springdoc-openapi-starter-webmvc-ui 3.3.0 and set springdoc.show-actuator to false with packages-to-scan com.yitinsun.orders.api.",
+    "upstream_dependency": "specs/brownfield/01-add-swagger.md",
+    "upstream_dependency_hash": "BC2324B3645350D6D160A5893CB3C7D865A25343C4E03374A3A41052FFB41BB9",
+    "rationale": "Signed brownfield playbook 01. Swagger publishes the existing POST and GET order routes."
+  },
+  {
+    "timestamp": "2026-12-17T23:05:48Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Added LegalPathFilter so paths outside the signed table return 404, including GET /api/v1/unknown.",
+    "upstream_dependency": "specs/brownfield/02-legal-paths.md",
+    "upstream_dependency_hash": "C73A32364960BFD42242E8EE4B8F829185DB06F38C0A32E81995864DE134FAE5",
+    "rationale": "Signed brownfield playbook 02. No cancel route was added."
+  },
+  {
+    "timestamp": "2026-12-17T23:05:48Z",
+    "stage": "COMPLIANCE",
+    "action_taken": "Confirmed no jsoup and no Spring Security. AwsConfig uses DefaultCredentialsProvider. Liveness includes livenessState only. ParameterStoreConfig does not log the SSM value.",
+    "upstream_dependency": "specs/brownfield/03-security-jsoup.md",
+    "upstream_dependency_hash": "D5F581E83B0C18A8C5990EDC5CB76E2B8CBE1BE97600039ADE0646A086F4AD83",
+    "rationale": "Signed brownfield playbook 03. Confirmation only. pom.xml was not edited for this playbook."
+  },
+  {
+    "timestamp": "2026-12-17T23:05:48Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Moved the Java package from com.example.orders to com.yitinsun.orders. Maven groupId stays com.example.",
+    "upstream_dependency": "specs/brownfield/04-refine.md",
+    "upstream_dependency_hash": "B3FB354EA048EFA1A83099F5936CD6A1EEAD79764C1CF9E33A7E2F78918D86CC",
+    "rationale": "Signed brownfield playbook 04. HTTP paths, status codes, DynamoDB prefixes, and queue and topic names are unchanged."
+  },
+  {
+    "timestamp": "2026-12-17T23:05:48Z",
+    "stage": "TESTING",
+    "action_taken": "mvn clean test from backend/ passed. 30 tests, 0 failures. JaCoCo line ratio 744/829 = 0.8975. No @Disabled or @Ignore. No live AWS calls.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "FA5197F9DC1FE0F53D5AFFEDE9FD940D2BF43BF0C5A088E75068D350C5E29379",
+    "rationale": "Brownfield exit check after playbooks 01 through 04. Coverage stays above the 0.80 line minimum."
+  },
+  {
+    "timestamp": "2026-12-17T23:24:31Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Created the React client in frontend/: order form, Idempotency-Key on POST /api/v1/orders, and status polling on GET /api/v1/orders/{orderId}.",
+    "upstream_dependency": "specs/frontend/PRD.md",
+    "upstream_dependency_hash": "5ABDE3EB1D41A5B847C21A29E467C91A90640E2B5D591AACBDD6C5D531CEB9BA",
+    "rationale": "Signed frontend pass. The client uses the existing OpenAPI paths and does not add a cancel route."
+  },
+  {
+    "timestamp": "2026-12-17T23:24:31Z",
+    "stage": "TESTING",
+    "action_taken": "npm test from frontend/ passed. 4 tests passed. App.integration.test.tsx skipped because ORDER_API_BASE was unset. No coverage percentage is recorded for the client.",
+    "upstream_dependency": "specs/frontend/TESTING_PLAN.md",
+    "upstream_dependency_hash": "B6B26D2169A8042678263625181AA9EC10E9974C906CD59C46F6341F43E99303",
+    "rationale": "Fake fetch covers 202, a repeated click, 409, and a terminal COMPLETED poll. The local backend was checked separately in the browser."
+  },
+  {
+    "timestamp": "2026-12-18T00:22:21Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Set the Maven groupId in backend/pom.xml to com.yitinsun. Allowed GET /v3/api-docs/swagger-config so Swagger UI can load its remote configuration.",
+    "upstream_dependency": "specs/brownfield/02-legal-paths.md",
+    "upstream_dependency_hash": "B492F23DF9774D9EEDEE782C0616A6C8CCE4FE6590F4648BC249AED3B6B3CFB1",
+    "rationale": "The UI at /swagger-ui/index.html requests /v3/api-docs/swagger-config. LegalPathFilter returned 404 for that path."
+  },
+  {
+    "timestamp": "2026-12-18T00:22:21Z",
+    "stage": "TESTING",
+    "action_taken": "mvn test from backend/ passed. 31 tests, 0 failures. JaCoCo line ratio 746/831 = 0.8977.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "FA5197F9DC1FE0F53D5AFFEDE9FD940D2BF43BF0C5A088E75068D350C5E29379",
+    "rationale": "OrderLocalFlowTest.swaggerConfigIsReachable expects 200 from /v3/api-docs/swagger-config."
+  },
+  {
+    "timestamp": "2026-12-18T02:46:00Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Updated .assets/backend-frontend.txt to match the current backend and frontend source trees, including groupId com.yitinsun.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "5CBFF5565ED7F0C74D82277EC5C4976326D47FC4E16CCE019F8762565D0DF22E",
+    "rationale": "The map still listed the early skeleton and omitted the stores, legal-path filter, local profile, and React client files."
+  },
+  {
+    "timestamp": "2026-12-25T22:44:30Z",
+    "stage": "REPAIR",
+    "action_taken": "Aliased the reserved DynamoDB attribute status as #status in DynamoOrderStore status updates. Handler failures now log the exception.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "5CBFF5565ED7F0C74D82277EC5C4976326D47FC4E16CCE019F8762565D0DF22E",
+    "rationale": "The consumer update still checks status = :expected AND version = :version. DynamoDB rejects the bare name status in an expression, so OrderCreated handling failed and the message reached orders-dlq.fifo."
+  },
+  {
+    "timestamp": "2026-12-25T22:44:30Z",
+    "stage": "TESTING",
+    "action_taken": "mvn clean test from backend/ passed. 31 tests, 0 failures. JaCoCo line ratio 743/822 = 0.9039.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "FA5197F9DC1FE0F53D5AFFEDE9FD940D2BF43BF0C5A088E75068D350C5E29379",
+    "rationale": "DynamoOrderStoreTest now asserts the status update uses the #status alias. Tests still use a mocked DynamoDB client."
+  },
+  {
+    "timestamp": "2026-12-25T23:05:30Z",
+    "stage": "REPAIR",
+    "action_taken": "Updated frontend/src/api/orders.ts so Idempotency-Key generation falls back to crypto.getRandomValues when crypto.randomUUID is unavailable.",
+    "upstream_dependency": "specs/frontend/PRD.md",
+    "upstream_dependency_hash": "5ABDE3EB1D41A5B847C21A29E467C91A90640E2B5D591AACBDD6C5D531CEB9BA",
+    "rationale": "The deployed client is served over HTTP, which is not a secure context, so crypto.randomUUID is undefined and Place order never sends POST /api/v1/orders."
+  },
+  {
+    "timestamp": "2026-12-25T23:05:30Z",
+    "stage": "TESTING",
+    "action_taken": "npm test in frontend/ passed. 5 tests passed, 2 integration tests skipped. npm run build succeeded.",
+    "upstream_dependency": "specs/frontend/TESTING_PLAN.md",
+    "upstream_dependency_hash": "B6B26D2169A8042678263625181AA9EC10E9974C906CD59C46F6341F43E99303",
+    "rationale": "App.test.tsx now covers Idempotency-Key generation when crypto.randomUUID is missing."
+  },
+  {
+    "timestamp": "2026-12-26T02:41:05Z",
+    "stage": "COMPLIANCE",
+    "action_taken": "Updated README.md from the current specs and implemented stack.",
+    "upstream_dependency": "specs/greenfield/PRD.md",
+    "upstream_dependency_hash": "94FACF0A7481D9F11BDDFDAEEB7BDF3C9CE3585CD47E01CFE1448E7709FC1DA7",
+    "rationale": "The previous README named Spring Boot 3.3.x. The backend is Spring Boot 4.2.0, Java 21, package com.yitinsun.orders, with the React client and signed Swagger paths."
+  },
+  {
+    "timestamp": "2026-12-26T02:53:58Z",
+    "stage": "COMPLIANCE",
+    "action_taken": "Wrote .assets/AWS-Engineer-App-Guidelines.md and .assets/SDD-Summary-Report.md, and listed both files in .assets/SDD-Structure.txt.",
+    "upstream_dependency": "specs/greenfield/PRD.md",
+    "upstream_dependency_hash": "94FACF0A7481D9F11BDDFDAEEB7BDF3C9CE3585CD47E01CFE1448E7709FC1DA7",
+    "rationale": "The brochures describe the signed order API, the React page, and the current JaCoCo csv sum of 743 covered and 79 missed. They do not add paths or copy the SSM parameter value."
+  }
+]

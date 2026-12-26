@@ -1,0 +1,27 @@
+---
+description: Order fulfillment backend stack, DynamoDB keys, and test contract
+globs: backend/**
+alwaysApply: false
+---
+
+# Backend implementation contract
+
+Read `specs/greenfield/PRD.md`, `SYSTEM_DESIGN.md`, `TECH_STACK.md`, and `TESTING_PLAN.md` before changing matching files. The HTTP contract is `specs/contracts/openapi.yaml`.
+
+## Stack
+
+Java 21 or 25, Spring Boot 4.2 parent, Maven 3.9+, AWS SDK for Java 2.x (DynamoDB, SQS, SNS, SSM), Jackson 3 via Boot, Actuator, `starter-test`, JaCoCo line coverage ≥ 0.80. Module root is `backend/`. Package `com.yitinsun.orders`. API DTOs are Java `record`s.
+
+Do not add Secrets Manager, ElastiCache, RDS, Kafka, springdoc, or a static AWS access key. The payment API key is read from the SSM parameter named by `PAYMENT_API_KEY_PARAMETER`.
+
+`application.yml` holds placeholders only: `ORDER_TABLE_NAME`, `ORDER_QUEUE_URL`, `ORDER_STATUS_TOPIC_ARN`, `PAYMENT_API_KEY_PARAMETER`, and `AWS_REGION`.
+
+## Domain
+
+One DynamoDB table. Key prefixes are `ORDER#`, `IDEM#`, `OUTBOX`, `EVENT#`, and `STOCK#`, as in `SYSTEM_DESIGN.md`. Money is `BigDecimal` in Java and a decimal string in DynamoDB. `POST /api/v1/orders` returns **202**. The same unexpired idempotency key and request hash replay that **202**. A different hash, an expired key, or a key that is not visible yet returns **409**. `GET /api/v1/orders/{orderId}` returns the current order.
+
+`FAILED` and `CANCELLED` mean no payment was captured. After `PAID`, a reversal is `REFUNDING` then `REFUNDED`. There is no public cancel route in v1.
+
+## Tests
+
+Mandatory classes and cases in `TESTING_PLAN.md`, including `OrderLocalFlowTest`. Gate 4 command: `mvn clean test` from `backend/`. Profile `local` uses the same in-memory clients and seeds `STOCK#SKU-1` with quantity 10. Tests do not call a live account, Docker, or LocalStack.

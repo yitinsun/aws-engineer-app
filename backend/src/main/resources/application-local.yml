@@ -1,0 +1,9 @@
+order:
+  table-name: orders
+  queue-url: http://local/orders.fifo
+  status-topic-arn: arn:local:order-status
+  payment-parameter-name: local-payment-parameter
+  workers:
+    delay-ms: 1000
+aws:
+  region: local
