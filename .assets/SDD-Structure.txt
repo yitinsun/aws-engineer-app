@@ -1,0 +1,45 @@
+AGENTS.md
+GATE2_APPROVAL.txt
+SDLC_AUDIT_LOG.json
+SDLC_METRICS.json
+README.md
+.assets/
+├── SDD-Structure.txt
+├── backend-frontend.txt
+├── AWS-Engineer-App-Guidelines.md   # page brochure; does not generate code
+└── SDD-Summary-Report.md            # judges the tree; does not generate code
+├── .cursor/
+│   ├── rules/
+│   │   ├── 00-lifecycle.mdc          # alwaysApply: Gate 2, stage order, 3-retry stop
+│   │   ├── 10-backend-java.mdc       # globs: backend/**
+│   │   └── 20-frontend-react.mdc     # globs: frontend/**/*.{ts,tsx}
+│   └── skills/
+│       └── order-fulfillment-sdlc/SKILL.md
+├── specs/
+│   ├── greenfield/                   # these files generate the app
+│   │   ├── PRD.md                    # POST /api/v1/orders 202; GET /api/v1/orders/{orderId}
+│   │   ├── SYSTEM_DESIGN.md          # one DynamoDB table, SQS FIFO outbox, SNS terminal
+│   │   ├── TECH_STACK.md             # Java 21 or 25, Boot 4.2; React is specs/frontend
+│   │   ├── TESTING_PLAN.md
+│   │   ├── INSTRUCTIONS.md
+│   │   └── ORCHESTRATION_MANIFEST.md
+│   ├── domain/
+│   │   └── glossary.md               # statuses, idempotency, outbox, inbox
+│   ├── contracts/
+│   │   └── openapi.yaml              # 202 replay, 409 conflict, same paths as PRD.md
+│   ├── brownfield/                   # one playbook per change, after Gate 4
+│   │   ├── 01-add-swagger.md
+│   │   ├── 02-legal-paths.md
+│   │   ├── 03-security-jsoup.md
+│   │   └── 04-refine.md
+│   ├── frontend/                     # React client; uses the OpenAPI contract
+│   │   ├── PRD.md                    # place order, send Idempotency-Key, poll status
+│   │   ├── DESIGN.md                 # order form and status timeline
+│   │   ├── TECH_STACK.md             # Node, React, TypeScript, Vite
+│   │   └── TESTING_PLAN.md
+│   └── scenarios/                    # evaluation indexes only
+│       ├── 01-greenfield.md
+│       ├── 02-brownfield.md
+│       └── 03-ambiguous.md           # payment timeout vs decline — v1 retries, halt
+├── backend/                        # package com.yitinsun.orders
+└── frontend/

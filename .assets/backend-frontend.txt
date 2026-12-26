@@ -1,0 +1,83 @@
+backend/                          # stateless Spring Boot process; no HTTP session
+├── pom.xml                         # groupId com.yitinsun, artifact orders
+└── src/
+    ├── main/
+    │   ├── java/com/yitinsun/orders/
+    │   │   ├── OrdersApplication.java
+    │   │   ├── api/
+    │   │   │   ├── OrderController.java            # POST 202, GET order
+    │   │   │   ├── OrderRequest.java
+    │   │   │   ├── OrderItem.java
+    │   │   │   ├── OrderResponse.java
+    │   │   │   ├── LegalPathFilter.java            # unknown path 404; swagger-config allowed
+    │   │   │   ├── IdempotencyConflictException.java   # 409
+    │   │   │   ├── InvalidIdempotencyKeyException.java # 400
+    │   │   │   ├── OrderNotFoundException.java     # 404
+    │   │   │   └── GlobalExceptionHandler.java     # RFC 9457 ProblemDetail
+    │   │   ├── application/
+    │   │   │   ├── OrderCommandService.java        # replay after conditional failure
+    │   │   │   └── OrderCreationTx.java            # one TransactWriteItems
+    │   │   ├── domain/
+    │   │   │   ├── Order.java                      # BigDecimal money
+    │   │   │   ├── OrderStatus.java
+    │   │   │   └── OrderStateMachine.java          # FAILED/CANCELLED before capture
+    │   │   ├── persistence/
+    │   │   │   ├── OrderTable.java                 # ORDER, IDEM, OUTBOX, EVENT, STOCK
+    │   │   │   ├── OrderStore.java
+    │   │   │   ├── DynamoOrderStore.java           # default profile
+    │   │   │   └── InMemoryOrderStore.java         # profile local
+    │   │   ├── messaging/
+    │   │   │   ├── OutboxRelay.java                # claim, SQS send, SNS if terminal
+    │   │   │   ├── OrderEventConsumer.java         # transact, then delete
+    │   │   │   ├── PaymentClient.java              # orderId key, connect and read timeouts
+    │   │   │   ├── SimulatedPaymentClient.java     # in-process capture; circuit on transport failure
+    │   │   │   ├── PaymentTransportException.java
+    │   │   │   ├── OrderQueue.java
+    │   │   │   ├── SqsOrderQueue.java
+    │   │   │   ├── InMemoryOrderQueue.java
+    │   │   │   ├── OrderNotifier.java
+    │   │   │   ├── SnsOrderNotifier.java
+    │   │   │   └── InMemoryOrderNotifier.java
+    │   │   ├── health/
+    │   │   │   ├── DynamoDbHealthIndicator.java    # readiness only
+    │   │   │   └── SqsHealthIndicator.java         # slow interval
+    │   │   └── config/
+    │   │       ├── AwsConfig.java                  # default credentials chain
+    │   │       ├── ParameterStoreConfig.java       # SSM SecureString payment key
+    │   │       ├── JacksonConfig.java              # Jackson 3 JsonMapper
+    │   │       ├── LocalInfraConfig.java           # profile local; seeds STOCK#SKU-1
+    │   │       ├── OrderWorkers.java               # relay and consumer schedule
+    │   │       ├── OrderMetrics.java               # orders.accepted, messages.duplicate, handler.failures
+    │   │       └── ObservabilityConfig.java
+    │   └── resources/
+    │       ├── application.yml                     # ${ORDER_TABLE_NAME} and queue, topic, parameter
+    │       └── application-local.yml               # profile local; no live AWS
+    └── test/java/com/yitinsun/orders/
+        ├── api/OrderLocalFlowTest.java             # local HTTP flow; unknown path 404; swagger-config 200
+        ├── application/OrderCreationTxTest.java    # same hash replays 202; mismatch is 409
+        ├── domain/OrderStateMachineTest.java
+        ├── config/OrderWorkersTest.java
+        ├── health/HealthIndicatorCacheTest.java
+        ├── persistence/DynamoOrderStoreTest.java
+        └── messaging/
+            ├── OrderEventConsumerTest.java         # duplicate event_id is a no-op
+            ├── SimulatedPaymentClientTest.java
+            └── BrokerAdapterTest.java              # mocked SQS, SNS, SSM
+frontend/                         # calls the API; holds no order state of record
+├── package.json
+├── package-lock.json
+├── index.html
+├── vite.config.ts                  # proxies /api and /actuator to localhost:8080
+├── tsconfig.json
+└── src/
+    ├── main.tsx
+    ├── vite-env.d.ts
+    ├── setupTests.ts
+    ├── styles.css                    # paper, ink, brass
+    ├── App.tsx                       # form, then poll GET /api/v1/orders/{orderId}
+    ├── App.test.tsx                  # fake fetch
+    ├── App.integration.test.tsx      # skipped unless ORDER_API_BASE is set
+    ├── api/
+    │   └── orders.ts                 # Idempotency-Key header; 202 and 409
+    └── status/
+        └── OrderStatus.tsx           # PENDING through REFUNDED, plus FAILED and CANCELLED

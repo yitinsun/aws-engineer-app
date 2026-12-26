@@ -1,0 +1,48 @@
+spring:
+  threads:
+    virtual:
+      enabled: true
+  main:
+    keep-alive: true
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+server:
+  shutdown: graceful
+logging:
+  structured:
+    format:
+      console: ecs
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,dynamoDb,sqs
+springdoc:
+  show-actuator: false
+  packages-to-scan: com.yitinsun.orders.api
+order:
+  workers:
+    auto-start: true
+    delay-ms: 1000
+  claim-timeout-seconds: 30
+
+---
+spring:
+  config:
+    activate:
+      on-profile: "!local"
+order:
+  table-name: ${ORDER_TABLE_NAME}
+  queue-url: ${ORDER_QUEUE_URL}
+  status-topic-arn: ${ORDER_STATUS_TOPIC_ARN}
+  payment-parameter-name: ${PAYMENT_API_KEY_PARAMETER}
+aws:
+  region: ${AWS_REGION}

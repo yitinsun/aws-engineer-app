@@ -1,0 +1,23 @@
+---
+description: React client — order API, Node, and the status timeline
+globs: frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Frontend implementation contract
+
+Read `specs/frontend/PRD.md`, `DESIGN.md`, `TECH_STACK.md`, and `TESTING_PLAN.md` before changing matching files. Status words come from `specs/domain/glossary.md`.
+
+## API
+
+The client calls only `POST /api/v1/orders` and `GET /api/v1/orders/{orderId}` as written in `specs/contracts/openapi.yaml`. It sends `Idempotency-Key` on create. It does not add a cancel route, auth, or a second error shape.
+
+Dev traffic goes through the Vite proxy in `TECH_STACK.md`. Do not add a CORS filter to `backend/` from this rule.
+
+## Stack
+
+Node.js 24, React, TypeScript, Vite. Dependencies are the allow-list in `specs/frontend/TECH_STACK.md`. No UI kit and no analytics SDK.
+
+## UI
+
+Follow `specs/frontend/DESIGN.md`. Show `detail` from a **400** or **409** problem body. After **202**, poll the order until the status is terminal. The success line for every **202**, including a replay, is “Order accepted”.
