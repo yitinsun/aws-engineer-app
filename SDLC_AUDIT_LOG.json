@@ -174,5 +174,21 @@
     "upstream_dependency": "specs/greenfield/PRD.md",
     "upstream_dependency_hash": "94FACF0A7481D9F11BDDFDAEEB7BDF3C9CE3585CD47E01CFE1448E7709FC1DA7",
     "rationale": "The brochures describe the signed order API, the React page, and the current JaCoCo csv sum of 743 covered and 79 missed. They do not add paths or copy the SSM parameter value."
+  },
+  {
+    "timestamp": "2026-12-26T03:42:00Z",
+    "stage": "RELEASE",
+    "action_taken": "Stopped localhost frontend and backend leftovers: ran mvn clean in backend/, removed frontend/dist and frontend/node_modules/.vite. Ports 8080 and 5173 were already free.",
+    "upstream_dependency": "specs/greenfield/PRD.md",
+    "upstream_dependency_hash": "94FACF0A7481D9F11BDDFDAEEB7BDF3C9CE3585CD47E01CFE1448E7709FC1DA7",
+    "rationale": "The app is hosted on EC2. Local build output was removed so localhost no longer serves the API or the Vite client. AWS resources were left running."
+  },
+  {
+    "timestamp": "2026-12-28T05:28:14Z",
+    "stage": "RELEASE",
+    "action_taken": "Terminated EC2 instance i-0cc40feec5c7b434f and deleted S3 bucket orders-deploy-872063864250-us-east-1 after emptying 3 objects. Public health and UI at the former instance address no longer respond.",
+    "upstream_dependency": "specs/greenfield/PRD.md",
+    "upstream_dependency_hash": "94FACF0A7481D9F11BDDFDAEEB7BDF3C9CE3585CD47E01CFE1448E7709FC1DA7",
+    "rationale": "The hosted app was billing EC2 and public IPv4. Terminate removed the instance, root volume, and public address. The deploy bucket was removed because S3 is not Always Free. DynamoDB orders, SQS, and SNS remain and currently show USD 0.00 on the December bill."
   }
 ]
